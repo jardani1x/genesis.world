@@ -18,6 +18,12 @@ from typing import Any
 DT = 0.5
 FORMAT_VERSION = 1
 SGT = timezone(timedelta(hours=8))
+ACTION_DURATIONS = {
+    "move": 1.0, "inspect": 0.5, "collect_food": 1.0,
+    "collect_seed": 1.0, "gather_wood": 2.0, "eat": 1.0,
+    "drink": 1.0, "rest": 2.0, "plant": 2.0,
+    "harvest": 2.0, "build": 2.0, "repair": 2.0,
+}
 
 
 def iso(value: datetime) -> str:
@@ -34,6 +40,8 @@ def _tuple_tree(value: Any) -> Any:
 
 class World:
     """Up to four bounded chunks and 1–50 authored organisms; no legacy world access."""
+
+    ACTION_DURATIONS = ACTION_DURATIONS
 
     def __init__(
         self,
@@ -58,7 +66,7 @@ class World:
             raise ValueError("Living World ID must start lw- and mode must be explicit")
         if started_at.tzinfo is None or crop_seconds <= 0 or min(width, height) < 10 or history_limit < 100:
             raise ValueError("invalid time, growth duration or region size")
-        if type(population) is not int or not 1 <= population <= 50 or controller not in {"authored_reference", "authored_forager"}:
+        if type(population) is not int or not 1 <= population <= 50 or controller not in {"authored_reference", "authored_forager", "genesis_adapt"}:
             raise ValueError("unsupported population or controller")
         if (regrowth_seconds is not None and regrowth_seconds <= 0) or hunger_per_second < 0:
             raise ValueError("invalid ecology rates")
@@ -134,6 +142,8 @@ class World:
                            hunger_per_second=hunger_per_second)
         self.state["other_agents"] = []
         self.agent["controller_type"] = controller
+        if controller == "genesis_adapt":
+            self.agent["adapt_memory"] = {"outcomes": {}}
         for number in range(2, population + 1):
             actor = copy.deepcopy(self.agent)
             actor.update(id=f"organism-{number}", lineage=f"founder-{number}")
@@ -256,12 +266,7 @@ class World:
         if not a["alive"] or a["pending"] is not None:
             return False
         t = self.tile(a["x"], a["y"])
-        durations = {
-            "move": 1.0, "inspect": 0.5, "collect_food": 1.0,
-            "collect_seed": 1.0, "gather_wood": 2.0, "eat": 1.0,
-            "drink": 1.0, "rest": 2.0, "plant": 2.0,
-            "harvest": 2.0, "build": 2.0, "repair": 2.0,
-        }
+        durations = self.ACTION_DURATIONS
         if action not in durations:
             raise ValueError(f"unsupported action {action}")
         if action == "move":
@@ -311,6 +316,8 @@ class World:
         # completed effects in this same tick to prevent double spending.
         if not self.begin(action, target=pending["target"], validate_only=True):
             self.event("action_blocked", {"action": action, "phase": "completion", "stage": a["stage"]})
+            self._adapt_feedback(action, False)
+            self.observe()
             return
         t = self.tile(a["x"], a["y"])
         inventory = a["inventory"]
@@ -373,11 +380,20 @@ class World:
         a["last_action"] = action
         self.observe()
         self.event("action_completed", {"action": action, **effects})
+        self._adapt_feedback(action, True)
         self._stage_after(action)
+
+    def _adapt_feedback(self, action: str, success: bool) -> None:
+        if self.agent["controller_type"] != "genesis_adapt":
+            return
+        outcomes = self.agent["adapt_memory"]["outcomes"]
+        row = outcomes.setdefault(action, {"score": 0.0, "attempts": 0})
+        row["score"] = round(0.75 * row["score"] + 0.25 * (1 if success else -1), 6)
+        row["attempts"] = min(16, row["attempts"] + 1)
 
     def _stage_after(self, action: str) -> None:
         a = self.agent
-        if a["controller_type"] == "authored_forager":
+        if a["controller_type"] in {"authored_forager", "genesis_adapt"}:
             return
         stage = a["stage"]
         if (stage, action) == ("forage", "collect_food"):
@@ -580,9 +596,15 @@ class World:
             self.event("death", {"cause": "energy_exhaustion" if a["energy"] <= 0 else "dehydration"})
             return
         if a["pending"] is None:
-            action, target = self._forager_decision() if a["controller_type"] == "authored_forager" else self._reference_decision()
+            if a["controller_type"] == "genesis_adapt":
+                from .adapt import choose
+                action, target = choose(self)
+            else:
+                action, target = self._forager_decision() if a["controller_type"] == "authored_forager" else self._reference_decision()
             if not self.begin(action, target=target):
                 self.event("action_blocked", {"action": action, "stage": a["stage"], "phase": "start"})
+                self._adapt_feedback(action, False)
+                self.observe()
                 return
         a["pending"]["remaining"] = round(a["pending"]["remaining"] - DT, 6)
         if a["pending"]["remaining"] <= 0:
@@ -664,6 +686,21 @@ class World:
         actors = [snapshot["agent"], *snapshot.get("other_agents", [])]
         if not 1 <= len(actors) <= 50 or len({a["id"] for a in actors}) != len(actors):
             raise ValueError("invalid actor count or duplicate identity")
+        for actor in actors:
+            if actor.get("controller_type") != "genesis_adapt":
+                continue
+            memory = actor.get("adapt_memory")
+            if not isinstance(memory, dict) or set(memory) != {"outcomes"} or not isinstance(memory["outcomes"], dict):
+                raise ValueError("invalid GENESIS-ADAPT outcome memory")
+            if len(memory["outcomes"]) > len(ACTION_DURATIONS):
+                raise ValueError("invalid GENESIS-ADAPT outcome memory")
+            for action, row in memory["outcomes"].items():
+                if (action not in ACTION_DURATIONS or not isinstance(row, dict)
+                        or set(row) != {"score", "attempts"}
+                        or type(row["attempts"]) is not int or not 0 <= row["attempts"] <= 16
+                        or type(row["score"]) not in {int, float}
+                        or not math.isfinite(row["score"]) or not -1 <= row["score"] <= 1):
+                    raise ValueError("invalid GENESIS-ADAPT outcome memory")
         config = snapshot["config"]
         if "chunk_version" in config and (config["chunk_version"] != 1 or config.get("chunk_size") != 16
                 or config.get("chunks_across") != 2 or (config["width"], config["height"]) != (32, 32)):

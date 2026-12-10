@@ -1,0 +1,228 @@
+{
+  "actions_blocked": {
+    "collect_food": 45,
+    "gather_wood": 1,
+    "harvest": 2,
+    "plant": 4
+  },
+  "actions_completed": {
+    "build": 6,
+    "collect_food": 37,
+    "collect_seed": 9,
+    "eat": 30,
+    "gather_wood": 19,
+    "harvest": 3,
+    "move": 3785,
+    "plant": 4,
+    "repair": 8
+  },
+  "checkpoint_replay_equal": true,
+  "claim_limit": "Authored behavior only; no survival or learning superiority claim.",
+  "controller": "genesis_adapt",
+  "deaths": {},
+  "food_balance": {
+    "crop_produced": 3,
+    "eaten": 30,
+    "initial": 125,
+    "remaining": 98,
+    "residual": 0,
+    "wild_produced": 0
+  },
+  "growing_crops": 1,
+  "new_known_tiles": {
+    "organism-1": 788,
+    "organism-10": 867,
+    "organism-2": 816,
+    "organism-3": 870,
+    "organism-4": 898,
+    "organism-5": 785,
+    "organism-6": 780,
+    "organism-7": 792,
+    "organism-8": 763,
+    "organism-9": 775
+  },
+  "peak_rss_mib": 40.305,
+  "population_initial": 10,
+  "population_surviving": 10,
+  "pressure_readings": [
+    {
+      "available_mib": 847.72265625,
+      "free_gib": 166.4650421142578,
+      "load1": 2.216796875,
+      "temperature_c": 57.939
+    },
+    {
+      "available_mib": 846.99609375,
+      "free_gib": 166.4650421142578,
+      "load1": 2.216796875,
+      "temperature_c": 58.426
+    },
+    {
+      "available_mib": 848.08203125,
+      "free_gib": 166.4650421142578,
+      "load1": 2.216796875,
+      "temperature_c": 58.913
+    },
+    {
+      "available_mib": 848.20703125,
+      "free_gib": 166.4650421142578,
+      "load1": 2.216796875,
+      "temperature_c": 58.913
+    },
+    {
+      "available_mib": 848.5234375,
+      "free_gib": 166.4650001525879,
+      "load1": 2.216796875,
+      "temperature_c": 58.913
+    },
+    {
+      "available_mib": 844.7109375,
+      "free_gib": 166.46499633789062,
+      "load1": 2.119140625,
+      "temperature_c": 59.887
+    },
+    {
+      "available_mib": 848.5546875,
+      "free_gib": 166.4649887084961,
+      "load1": 2.119140625,
+      "temperature_c": 58.913
+    },
+    {
+      "available_mib": 844.64453125,
+      "free_gib": 166.46497344970703,
+      "load1": 2.67041015625,
+      "temperature_c": 60.374
+    },
+    {
+      "available_mib": 835.50390625,
+      "free_gib": 166.46496963500977,
+      "load1": 2.67041015625,
+      "temperature_c": 60.374
+    },
+    {
+      "available_mib": 840.609375,
+      "free_gib": 166.4649658203125,
+      "load1": 2.61669921875,
+      "temperature_c": 58.913
+    },
+    {
+      "available_mib": 840.51171875,
+      "free_gib": 166.4649543762207,
+      "load1": 2.61669921875,
+      "temperature_c": 59.4
+    },
+    {
+      "available_mib": 835.8671875,
+      "free_gib": 166.4649543762207,
+      "load1": 2.48681640625,
+      "temperature_c": 59.4
+    },
+    {
+      "available_mib": 834.28125,
+      "free_gib": 166.4649543762207,
+      "load1": 2.36767578125,
+      "temperature_c": 58.426
+    },
+    {
+      "available_mib": 838.796875,
+      "free_gib": 166.4649314880371,
+      "load1": 2.36767578125,
+      "temperature_c": 59.887
+    },
+    {
+      "available_mib": 835.85546875,
+      "free_gib": 166.46491622924805,
+      "load1": 2.2578125,
+      "temperature_c": 59.887
+    },
+    {
+      "available_mib": 841.6484375,
+      "free_gib": 166.46491622924805,
+      "load1": 2.15673828125,
+      "temperature_c": 60.374
+    },
+    {
+      "available_mib": 832.83984375,
+      "free_gib": 166.46490859985352,
+      "load1": 2.06396484375,
+      "temperature_c": 59.887
+    },
+    {
+      "available_mib": 803.0390625,
+      "free_gib": 166.46489334106445,
+      "load1": 1.978515625,
+      "temperature_c": 60.861
+    },
+    {
+      "available_mib": 806.3359375,
+      "free_gib": 166.46489334106445,
+      "load1": 1.978515625,
+      "temperature_c": 59.887
+    },
+    {
+      "available_mib": 793.84765625,
+      "free_gib": 166.46479034423828,
+      "load1": 1.98046875,
+      "temperature_c": 59.887
+    },
+    {
+      "available_mib": 788.2421875,
+      "free_gib": 166.46478271484375,
+      "load1": 1.982421875,
+      "temperature_c": 58.913
+    },
+    {
+      "available_mib": 789.09375,
+      "free_gib": 166.46477508544922,
+      "load1": 1.982421875,
+      "temperature_c": 58.913
+    },
+    {
+      "available_mib": 792.2890625,
+      "free_gib": 166.46477508544922,
+      "load1": 1.9033203125,
+      "temperature_c": 59.887
+    },
+    {
+      "available_mib": 784.12890625,
+      "free_gib": 166.4647674560547,
+      "load1": 2.3115234375,
+      "temperature_c": 59.4
+    },
+    {
+      "available_mib": 804.30078125,
+      "free_gib": 166.46476364135742,
+      "load1": 2.2060546875,
+      "temperature_c": 60.861
+    },
+    {
+      "available_mib": 802.50390625,
+      "free_gib": 166.46476364135742,
+      "load1": 2.2060546875,
+      "temperature_c": 60.374
+    }
+  ],
+  "primary_cpu_seconds": 40.819,
+  "primary_wall_seconds": 41.024,
+  "seed": 9184,
+  "shelters": {
+    "broken": 1,
+    "functional": 0,
+    "incomplete": 0
+  },
+  "source_sha256": {
+    "living_world/adapt.py": "ce87c4c338e3f86b7b3b2beb7cd06e7ceabc6350683501de24fb53626d62d1cc",
+    "living_world/engine.py": "45a2e552a2c6d9a9b80503e0f7cb87f6ae62bc3c144c5c02dd45ab1fa18a07b2"
+  },
+  "state_sha256": "2d97541dc05968526ee60c224f4061d8a7424d0185817915df713c274270d2bc",
+  "steps": 800,
+  "verdict": "ENGINEERING_MEASURED",
+  "wood_balance": {
+    "carried": 9,
+    "embodied": 2,
+    "initial": 218,
+    "loose": 199,
+    "repair_consumed": 8,
+    "residual": 0
+  }
+}
